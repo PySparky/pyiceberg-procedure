@@ -61,21 +61,47 @@ print(generate_iceberg_call(
 
 ### `RawSQL(value: str)`
 
-Wrap any string in `RawSQL(...)` to have it emitted verbatim — useful for
-`TIMESTAMP`, `DATE`, and other SQL literals that must not be single-quoted by
-the library.
+Wrap a SQL expression in `RawSQL(...)` to have it emitted verbatim — useful for
+`TIMESTAMP`, `DATE`, and other expressions that must not be quoted by the
+library. `RawSQL` performs no validation or escaping; only pass trusted SQL,
+never user-controlled or otherwise untrusted input.
 
 ### Type mapping
 
-| Python type | SQL output              |
-|-------------|-------------------------|
-| `RawSQL`    | verbatim string         |
-| `bool`      | `true` / `false`        |
-| `int/float` | numeric literal         |
-| `str`       | `'...'` (quotes escaped)|
-| `list`      | `array(item, ...)`      |
-| `dict`      | `map(k, v, ...)`        |
-| `None`      | `NULL`                  |
+| Python type | SQL output                                |
+|-------------|-------------------------------------------|
+| `RawSQL`    | verbatim string                           |
+| `bool`      | `true` / `false`                          |
+| `int`, finite `float` | numeric literal                 |
+| `str`       | single-quoted literal with Spark escapes  |
+| `list`      | `array(item, ...)`                        |
+| `dict`      | `map(k, v, ...)`                          |
+| `None`      | `NULL`                                    |
+
+Non-finite floats (`NaN`, positive infinity, and negative infinity) and values
+outside this table raise `ValueError` instead of emitting SQL tokens whose
+meaning can vary by parser.
+`None` is valid as a SQL `NULL` value, but not as a Python mapping key because
+Spark SQL map keys cannot be null.
+
+## SQL boundaries and safety
+
+Catalog, procedure, and named argument values are SQL identifiers. Ordinary
+Spark identifiers are emitted unchanged; other names are enclosed in
+backticks, with embedded backticks doubled. String values use Spark SQL's
+default backslash escaping for apostrophes and backslashes. This behavior was
+checked with Spark 3.5.8; the legacy
+`spark.sql.parser.escapedStringLiterals` setting changes how Spark interprets
+string escapes, so validate generated literals if that setting is enabled.
+
+This package generates statement text and does not execute it, bind
+parameters, check catalog privileges, or decide whether a maintenance
+procedure is appropriate. Review generated operations before executing them.
+
+The syntax references are Apache Iceberg's
+[Spark procedures](https://iceberg.apache.org/docs/latest/spark-procedures/)
+and Apache Spark 3.5.8's [SQL identifiers](https://spark.apache.org/docs/3.5.8/sql-ref-identifier.html)
+and [SQL literals](https://spark.apache.org/docs/3.5.8/sql-ref-literals.html).
 
 ## Development
 

@@ -34,6 +34,10 @@ class TestFormatSqlValueRawSQL:
     def test_empty_raw_sql(self):
         assert _format_sql_value(RawSQL("")) == ""
 
+    def test_non_string_value_is_rejected(self):
+        with pytest.raises(TypeError, match="RawSQL value must be a string"):
+            RawSQL(123)  # type: ignore[arg-type]
+
 
 class TestFormatSqlValueBool:
     def test_true(self):
@@ -62,6 +66,11 @@ class TestFormatSqlValueNumeric:
 
     def test_negative_float(self):
         assert _format_sql_value(-0.5) == "-0.5"
+
+    @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+    def test_non_finite_float_raises(self, value):
+        with pytest.raises(ValueError, match="Non-finite floats"):
+            _format_sql_value(value)
 
 
 class TestFormatSqlValueDatetime:
@@ -103,10 +112,16 @@ class TestFormatSqlValueString:
         assert _format_sql_value("") == "''"
 
     def test_single_quote_escaped(self):
-        assert _format_sql_value("it's") == "'it''s'"
+        assert _format_sql_value("it's") == r"'it\'s'"
 
     def test_multiple_single_quotes(self):
-        assert _format_sql_value("a'b'c") == "'a''b''c'"
+        assert _format_sql_value("a'b'c") == r"'a\'b\'c'"
+
+    def test_backslash_escaped(self):
+        assert _format_sql_value(r"a\b") == r"'a\\b'"
+
+    def test_quote_and_backslash_escaped_together(self):
+        assert _format_sql_value(r"it's a\path") == r"'it\'s a\\path'"
 
     def test_no_double_quote_interference(self):
         assert _format_sql_value('say "hi"') == "'say \"hi\"'"
@@ -153,6 +168,13 @@ class TestFormatSqlValueDict:
         assert _normalize_sql(result) == _normalize_sql(
             "map('outer', map('inner', 42))"
         )
+
+    def test_null_map_value(self):
+        assert _format_sql_value({"optional": None}) == "map('optional', NULL)"
+
+    def test_null_map_key_raises(self):
+        with pytest.raises(ValueError, match="SQL map keys cannot be None"):
+            _format_sql_value({None: "value"})
 
 
 class TestFormatSqlValueUnsupported:
@@ -239,6 +261,38 @@ class TestGenerateIcebergCall:
     def test_catalog_and_procedure_appear_in_output(self):
         result = generate_iceberg_call("my_catalog", "my_proc", {"x": 1})
         assert "CALL my_catalog.system.my_proc(" in result
+
+    def test_non_regular_identifiers_are_delimited_and_escaped(self):
+        result = generate_iceberg_call(
+            "warehouse.prod`west; DROP TABLE x--",
+            "rewrite data`files",
+            {"table; --": "db.sample"},
+        )
+        assert result == (
+            "CALL `warehouse.prod``west; DROP TABLE x--`.system."
+            "`rewrite data``files`(`table; --` => 'db.sample')"
+        )
+
+    def test_nul_is_rejected_in_identifier(self):
+        with pytest.raises(ValueError, match="must not contain a NUL character"):
+            generate_iceberg_call("catalog\x00name", "proc", {})
+
+    @pytest.mark.parametrize(
+        ("catalog", "procedure", "arguments", "message"),
+        [
+            ("", "proc", {}, "catalog must not be empty"),
+            ("catalog", "", {}, "procedure must not be empty"),
+            ("catalog", "proc", {"": 1}, "argument name must not be empty"),
+            (None, "proc", {}, "catalog must be a string"),
+            ("catalog", 1, {}, "procedure must be a string"),
+            ("catalog", "proc", {1: 1}, "argument name must be a string"),
+        ],
+    )
+    def test_identifier_inputs_are_validated(
+        self, catalog, procedure, arguments, message
+    ):
+        with pytest.raises((TypeError, ValueError), match=message):
+            generate_iceberg_call(catalog, procedure, arguments)
 
 
 # ---------------------------------------------------------------------------
