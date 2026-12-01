@@ -13,3 +13,7 @@ ICE-003 changes only Python/package metadata, the build backend, tool tasks,
 and compatibility documentation. The `uv_build` backend is an external build
 dependency; it is not vendored or part of the runtime dependency set. Existing
 source and test code is unchanged.
+
+The repository-level `AGENTS.md` was written from PySparky issue #11 and the
+owner's one-board decision. It is original project guidance and does not add
+third-party text or change the existing MIT license scope.
