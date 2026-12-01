@@ -2,6 +2,16 @@
 
 Python library that generates Apache Iceberg `CALL` SQL statements from Python data structures. Zero dependencies; pure string-building logic.
 
+## Shared project tracking
+
+Use the single organization-level GitHub Project **PySparky development** for
+planned work across all PySparky repositories. Keep issues in their owning
+repositories, add active work to the shared project, and do not create another
+organization, repository, team, or local Kanban board. Follow the
+[organization project-tracking policy](https://github.com/PySparky/.github/blob/main/CONTRIBUTING.md#project-tracking-and-recovery).
+For substantial work, use a private workspace `TASK.md` checklist; do not
+create remote issues for temporary steps.
+
 ## Project layout
 
 ```
