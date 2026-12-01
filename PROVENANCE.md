@@ -8,3 +8,8 @@
 - Apache Iceberg's public Spark procedure documentation was consulted for procedure names and `CALL` syntax: [Spark procedures](https://iceberg.apache.org/docs/latest/spark-procedures/). Apache Spark 3.5.8's SQL identifier and literal references were consulted for delimiter and escape behavior: [identifiers](https://spark.apache.org/docs/3.5.8/sql-ref-identifier.html) and [literals](https://spark.apache.org/docs/3.5.8/sql-ref-literals.html). These are API references only; no code or documentation text was copied.
 
 Record any future external code, tests, examples, documentation text, or assets here, including the upstream source, exact license, retained notice, and affected files. Keep third-party terms separate from this repository's MIT license.
+
+ICE-003 changes only Python/package metadata, the build backend, tool tasks,
+and compatibility documentation. The `uv_build` backend is an external build
+dependency; it is not vendored or part of the runtime dependency set. Existing
+source and test code is unchanged.

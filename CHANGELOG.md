@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Declare Python 3.10+ as the package minimum, matching the verified CI floor.
+- Switch from Hatchling to the pinned `uv_build` backend and preserve required
+  source distribution provenance and third-party notices.
 - Delimit and escape non-regular catalog, procedure, and argument identifiers.
 - Escape string literals using Spark's default quote and backslash rules.
 - Reject empty/non-string identifier names and non-finite floating-point values.

@@ -10,6 +10,14 @@ pip install pyiceberg-maintenance
 pip install git+https://github.com/PySparky/pyiceberg-procedure.git
 ```
 
+## Compatibility
+
+The package requires Python 3.10 or newer. CI currently verifies Python
+3.10.22 and 3.11.18. It only generates SQL text and has no runtime
+dependencies; PySpark, Java, and Iceberg runtime artifacts are not required to
+install or use the string builder. Generated statements target Spark SQL. The
+literal escaping behavior was checked with Spark 3.5.8, as described below.
+
 ## Quick start
 
 ```python
@@ -110,10 +118,10 @@ Use mise for pinned developer tools and uv for the project environment:
 ```bash
 mise install python@3.11.18 uv@0.13.10
 uv sync --locked
-uv run --no-sync pytest
-uv run --no-sync ruff check .
-uv run --no-sync ruff format --check .
-uv run --no-sync mypy src
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy src
 uv build
 python scripts/check_license_consistency.py --dist dist
 ```
