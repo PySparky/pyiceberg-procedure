@@ -7,13 +7,13 @@ name = "pyiceberg-maintenance"
 version = "0.1.0"
 description = "Utilities for generating Apache Iceberg maintenance CALL statements from Python"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.8"
 keywords = ["iceberg", "spark", "sql", "delta", "maintenance"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
@@ -32,7 +32,12 @@ dependencies = []
 # Dev dependencies (PEP 735 — used by `uv sync --group dev`)
 # ---------------------------------------------------------------------------
 [dependency-groups]
-dev = ["pytest>=7.0", "pytest-cov>=4.0"]
+dev = [
+    "mypy>=1.15,<2; python_version >= '3.10'",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.13,<1",
+]
 
 # ---------------------------------------------------------------------------
 # Source layout (hatchling)
@@ -41,7 +46,30 @@ dev = ["pytest>=7.0", "pytest-cov>=4.0"]
 packages = ["src/pyiceberg_maintenance"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "tests/", "README.md", "CHANGELOG.md"]
+include = [
+    "src/",
+    "tests/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "PROVENANCE.md",
+    "THIRD-PARTY-NOTICES.md",
+]
+
+[tool.mypy]
+python_version = "3.10"
+check_untyped_defs = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py38"
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.format]
+exclude = ["tests/test_sql_builder.py"]
 
 # ---------------------------------------------------------------------------
 # Pytest

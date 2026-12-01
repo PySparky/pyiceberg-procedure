@@ -79,20 +79,20 @@ the library.
 
 ## Development
 
+Use mise for pinned developer tools and uv for the project environment:
+
 ```bash
-# Install Hatch
-pip install hatch
-
-# Run tests
-hatch run test
-
-# Run tests with coverage
-hatch run test-cov
-
-# Build wheel + sdist
-hatch build
+mise install python@3.11.18 uv@0.13.10
+uv sync --locked
+uv run --no-sync pytest
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy src
+uv build
+python scripts/check_license_consistency.py --dist dist
 ```
 
 ## License
 
-MIT
+Original code and documentation are licensed under the [MIT License](LICENSE). See
+[PROVENANCE.md](PROVENANCE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
